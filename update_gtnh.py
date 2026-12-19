@@ -48,7 +48,7 @@ DOWNLOAD_URL = "https://www.gtnewhorizons.com/downloads/"
 VERSION_HISTORY_URL = "https://www.gtnewhorizons.com/version-history"
 
 # Daily / Experimental builds are produced by GitHub Actions in this repo, as
-# full Prism client packs (the "mmcprism-java17-25" artifact). GitHub artifacts
+# full Prism client packs (the "mmcprism-java17-26" artifact). GitHub artifacts
 # need auth to download from the API, so we fetch them through nightly.link, a
 # public mirror that needs no token. Set GITHUB_TOKEN in the environment to use
 # the official API instead (and to lift the 60-requests/hour anonymous limit).
@@ -57,7 +57,7 @@ BUILD_WORKFLOWS = {
     "daily": "daily-modpack-build.yml",
     "experimental": "experimental-modpack-build.yml",
 }
-CLIENT_ARTIFACT_MARKER = "mmcprism-java17-25"
+CLIENT_ARTIFACT_MARKER = "mmcprism-java17-26"
 
 # Personal files kept across an update. Two kinds, handled the same way by the
 # restore step (it copies back whatever it finds in the rollback snapshot):
@@ -579,7 +579,7 @@ def _is_valid_zip(path):
 
 def fetch_available_releases():
     """
-    Scrape the version-history page for downloadable Java 17-25 client packs.
+    Scrape the version-history page for downloadable Java 17-26 client packs.
     Only releases that actually have a download link on the page are returned
     (older versions are no longer hosted), newest first.
     Returns a list of dicts: {version, type, url, name}. Empty list on failure.
@@ -592,10 +592,10 @@ def fetch_available_releases():
         print(f"  (could not reach {VERSION_HISTORY_URL}: {e})")
         return []
 
-    # Client packs only (Java 17-25). Betas live under a /betas/ subpath; we read
+    # Client packs only (Java 17-26). Betas live under a /betas/ subpath; we read
     # the real URLs straight from the page so that path is always correct.
     links = re.findall(
-        r"https://downloads\.gtnewhorizons\.com/Multi_mc_downloads/[^\"'\s]+_Java_17-25\.zip",
+        r"https://downloads\.gtnewhorizons\.com/Multi_mc_downloads/[^\"'\s]+_Java_17-2[56]\.zip",
         html,
     )
 
@@ -603,7 +603,7 @@ def fetch_available_releases():
     releases = []
     for url in links:
         name = url.rsplit("/", 1)[-1]
-        mo = re.match(r"GT_New_Horizons_(.+)_Java_17-25\.zip$", name)
+        mo = re.match(r"GT_New_Horizons_(.+)_Java_17-2[56]\.zip$", name)
         if not mo:
             continue
         version = mo.group(1)
@@ -638,7 +638,7 @@ def fetch_builds(channel, limit=10):
     """
     Return up to `limit` recent successful Daily/Experimental builds, newest first.
     Each is a dict {version, name, url, token} for its client (mmcprism, Java
-    17-25) pack. Empty list on failure.
+    17-26) pack. Empty list on failure.
 
     Each pack ships as a GitHub Actions artifact. We download it via nightly.link
     (no auth) unless GITHUB_TOKEN is set, in which case the official API is used.
